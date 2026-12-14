@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Plan de estudios – Psicología UBA</title>
+<meta name="claude:search" content="Seguimiento interactivo del plan de estudios de la Licenciatura en Psicología de la UBA. Se marca cada materia como no cursada, aprobada o con final y se carga la nota; las materias con correlativas se desbloquean solas. Parecido a un tracker de carrera o planilla de correlatividades.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf6f3;--card:#fff;--tx:#231a17;--mu:#7a6a64;--bd:#e6d9d2;--ac:#e8500e;--cbc:#d81b60;--cfg:#9c1c6b;--cfp:#4a2a6b;--ok:#1f8a4c;--ok2:#d99a00;--lock:#efe7e2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17110f;--card:#241b18;--tx:#f3ebe7;--mu:#b3a39c;--bd:#3a2d28;--ac:#ff6a2b;--ok:#4cc582;--ok2:#f0b429;--lock:#1e1613}}
+:root[data-theme="dark"]{--bg:#17110f;--card:#241b18;--tx:#f3ebe7;--mu:#b3a39c;--bd:#3a2d28;--ac:#ff6a2b;--ok:#4cc582;--ok2:#f0b429;--lock:#1e1613}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 16px 12px;max-width:1200px;margin:auto}
+h1{margin:0;font-size:24px;color:var(--ac)}
+h1 small{display:block;color:var(--tx);font-size:15px;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;min-width:120px}
+.stat b{display:block;font-size:22px}.stat span{color:var(--mu);font-size:12px}
+.bar{height:8px;background:var(--bd);border-radius:6px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.opts{margin-top:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--mu);font-size:13px}
+select,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:4px 6px}
+button.reset{font:inherit;background:none;border:1px solid var(--bd);color:var(--mu);border-radius:6px;padding:4px 10px;cursor:pointer}
+main{max-width:1200px;margin:auto;padding:0 16px 40px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));align-items:start}
+section{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+section h2{margin:0;padding:10px 14px;color:#fff;font-size:15px}
+section h2 small{display:block;font-weight:400;opacity:.85}
+.list{padding:10px;display:grid;gap:8px}
+.m{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;border-left:5px solid var(--bd)}
+.m.s1{border-left-color:var(--ok2)}.m.s2{border-left-color:var(--ok)}
+.m.locked{background:var(--lock);opacity:.6}
+.m .n{font-weight:600}
+.m .req{font-size:12px;color:var(--mu);margin-top:2px}
+.seg{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.seg button{font:inherit;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+.seg button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.seg button:disabled{cursor:not-allowed;opacity:.5}
+.seg input{width:64px}
+.note{max-width:1200px;margin:0 auto 30px;padding:0 16px;color:var(--mu);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>Plan de estudios <small>Licenciatura en Psicología – UBA</small></h1>
+<div class="stats">
+<div class="stat"><b id="sA">0</b><span>materias aprobadas</span></div>
+<div class="stat"><b id="sF">0</b><span>con final</span></div>
+<div class="stat"><b id="sP">0%</b><span>de la carrera</span></div>
+<div class="stat"><b id="sN">–</b><span>promedio</span></div>
+</div>
+<div class="bar"><i id="bar"></i></div>
+<div class="opts">
+<label>Se desbloquean con:
+<select id="mode"><option value="1">Cursada aprobada</option><option value="2">Final aprobado</option></select></label>
+<button class="reset" id="reset">Borrar todo</button>
+</div>
+</header>
+<main id="app"></main>
+<p class="note">Las correlativas se tomaron de las flechas del diagrama. Si alguna no coincide con tu plan oficial, se corrige en la lista <code>M</code> del código. El avance se guarda en este navegador.</p>
+<script>
+const SEC={cbc:["CBC","Ciclo Básico Común","var(--cbc)"],cfg:["CFG","Ciclo de Formación General","var(--cfg)"],cfp:["CFP","Ciclo de Formación Profesional","var(--cfp)"]};
+const M=[
+["bio","Biología","cbc",[]],["sem","Semiología","cbc",[]],["psi","Psicología","cbc",[]],["pc","Pensamiento Científico","cbc",[]],["mat","Matemática","cbc",[]],["sye","Sociedad y Estado","cbc",[]],
+["ppb","Procesos Psicológicos Básicos","cfg",[]],["est","Estadística","cfg",[]],["ps","Psicología Social","cfg",[]],["frd","Psicoanálisis Freud","cfg",[]],["apr","Psicología del Aprendizaje","cfg",[]],["neu","Neurofisiología","cfg",[]],
+["his","Historia de la Psicología","cfg",["ppb"]],["met","Metodología de la Investigación","cfg",["ppb","est"]],["sal","Salud Pública y Mental","cfg",["ps"]],["ttg","Teoría y Técnica de Grupos","cfg",["ps","frd"]],
+["nin","Ps. del Desarrollo: Niñez","cfg",["frd"]],["ado","Ps. del Desarrollo: Adolescencia","cfg",["frd"]],["pat","Psicopatología","cfg",["neu","ado"]],
+["m1","T. y T. de Explor. Diag. Ps. Mód I","cfg",["met","ado"]],["m2","T. y T. de Explor. Diag. Ps. Mód II","cfg",["met","ado"]],
+["eg1","Materia Electiva (CFG)","cfg",[]],["eg2","Materia Electiva (CFG) 2","cfg",[]],["idi","Requisito Idioma (Inglés o Francés)","cfg",[]],
+["eti","Ética, deontología y DD.HH.","cfp",["his","ps"]],["edu","Psicología Educacional","cfp",["m1","m2"]],["org","Ps. Organizacional e Institucional","cfp",["sal","ttg"]],["tra","Psicología del Trabajo","cfp",["m1","m2"]],
+["cl1","Ps. Clínica y Psicoterapias I","cfp",["pat","m1","m2"]],["jur","Psicología Jurídica","cfp",["pat","m1","m2"]],["cl2","Ps. Clínica y Psicoterapias II","cfp",["pat","m1","m2"]],
+["prc","Práctica Prof. o de Investigación","cfp",[]],["mep","Materia Electiva/Práctica","cfp",[]],["e1","Materia Electiva (CFP) 1","cfp",[]],["e2","Materia Electiva (CFP) 2","cfp",[]],["tes","Requisito Tesis","cfp",[]]
+];
+const by=Object.fromEntries(M.map(m=>[m[0],m]));
+let S={},mode=1;
+try{const r=JSON.parse(localStorage.getItem("psico-uba")||"{}");S=r.S||{};mode=r.mode||1}catch(e){}
+const save=()=>{try{localStorage.setItem("psico-uba",JSON.stringify({S,mode}))}catch(e){}};
+const st=id=>(S[id]&&S[id].s)||0;
+const open=m=>m[3].every(r=>st(r)>=mode);
+function render(){
+const app=document.getElementById("app");app.innerHTML="";
+for(const k in SEC){
+const sec=document.createElement("section");
+sec.innerHTML=`<h2 style="background:${SEC[k][2]}">${SEC[k][0]}<small>${SEC[k][1]}</small></h2><div class="list"></div>`;
+const list=sec.querySelector(".list");
+M.filter(m=>m[2]===k).forEach(m=>{
+const [id,name,,req]=m,s=st(id),ok=open(m);
+const d=document.createElement("div");
+d.className="m s"+s+(ok?"":" locked");
+const falta=req.filter(r=>st(r)<mode).map(r=>by[r][1]);
+d.innerHTML=`<div class="n">${ok?"":"🔒 "}${name}</div>`+
+(req.length?`<div class="req">${ok?"Correlativas cumplidas":"Necesita: "+falta.join(", ")}</div>`:"")+
+`<div class="seg"><button data-s="0" class="${s==0?"on":""}" ${ok?"":"disabled"}>No cursada</button><button data-s="1" class="${s==1?"on":""}" ${ok?"":"disabled"}>Aprobada</button><button data-s="2" class="${s==2?"on":""}" ${ok?"":"disabled"}>Final</button>`+
+(s>=1?`<input type="number" min="1" max="10" step="0.5" placeholder="Nota" value="${S[id].g??""}">`:"")+`</div>`;
+d.querySelectorAll("button").forEach(b=>b.onclick=()=>{S[id]={s:+b.dataset.s,g:S[id]&&S[id].g};save();render()});
+const inp=d.querySelector("input");
+if(inp)inp.onchange=()=>{S[id].g=inp.value===""?null:Math.min(10,Math.max(1,+inp.value));save();render()};
+list.appendChild(d)});
+app.appendChild(sec)}
+const a=M.filter(m=>st(m[0])>=1).length,f=M.filter(m=>st(m[0])==2),g=M.filter(m=>st(m[0])>=1).map(m=>S[m[0]].g).filter(x=>x!=null);
+sA.textContent=a;sF.textContent=f.length;
+const p=Math.round(100*a/M.length);sP.textContent=p+"%";bar.style.width=p+"%";
+sN.textContent=g.length?(g.reduce((x,y)=>x+y,0)/g.length).toFixed(2):"–";
+}
+document.getElementById("mode").value=mode;
+document.getElementById("mode").onchange=e=>{mode=+e.target.value;save();render()};
+document.getElementById("reset").onclick=()=>{if(document.getElementById("reset").dataset.c){S={};save();render();reset.textContent="Borrar todo";delete reset.dataset.c}else{reset.dataset.c=1;reset.textContent="¿Seguro? Tocá de nuevo"}};
+render();
+</script>
+</body>
+</html>
