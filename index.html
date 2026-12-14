@@ -62,19 +62,19 @@ section h2 small{display:block;font-weight:400;opacity:.85}
 </div>
 </header>
 <main id="app"></main>
-<p class="note">Las correlativas se tomaron de las flechas del diagrama. Si alguna no coincide con tu plan oficial, se corrige en la lista <code>M</code> del código. El avance se guarda en este navegador.</p>
+
 <script>
 const SEC={cbc:["CBC","Ciclo Básico Común","var(--cbc)"],cfg:["CFG","Ciclo de Formación General","var(--cfg)"],cfp:["CFP","Ciclo de Formación Profesional","var(--cfp)"]};
 const M=[
 ["bio","Biología","cbc",[]],["sem","Semiología","cbc",[]],["psi","Psicología","cbc",[]],["pc","Pensamiento Científico","cbc",[]],["mat","Matemática","cbc",[]],["sye","Sociedad y Estado","cbc",[]],
 ["ppb","Procesos Psicológicos Básicos","cfg",[]],["est","Estadística","cfg",[]],["ps","Psicología Social","cfg",[]],["frd","Psicoanálisis Freud","cfg",[]],["apr","Psicología del Aprendizaje","cfg",[]],["neu","Neurofisiología","cfg",[]],
-["his","Historia de la Psicología","cfg",["ppb"]],["met","Metodología de la Investigación","cfg",["ppb","est"]],["sal","Salud Pública y Mental","cfg",["ps"]],["ttg","Teoría y Técnica de Grupos","cfg",["ps","frd"]],
-["nin","Ps. del Desarrollo: Niñez","cfg",["frd"]],["ado","Ps. del Desarrollo: Adolescencia","cfg",["frd"]],["pat","Psicopatología","cfg",["neu","ado"]],
-["m1","T. y T. de Explor. Diag. Ps. Mód I","cfg",["met","ado"]],["m2","T. y T. de Explor. Diag. Ps. Mód II","cfg",["met","ado"]],
-["eg1","Materia Electiva (CFG)","cfg",[]],["eg2","Materia Electiva (CFG) 2","cfg",[]],["idi","Requisito Idioma (Inglés o Francés)","cfg",[]],
-["eti","Ética, deontología y DD.HH.","cfp",["his","ps"]],["edu","Psicología Educacional","cfp",["m1","m2"]],["org","Ps. Organizacional e Institucional","cfp",["sal","ttg"]],["tra","Psicología del Trabajo","cfp",["m1","m2"]],
+["his","Historia de la Psicología","cfg",["ppb"]],["met","Metodología de la Investigación","cfg",["ppb","est"]],["sal","Salud Pública y Mental","cfg",["ps","met"]],["ttg","Teoría y Técnica de Grupos","cfg",["ps","frd"]],
+["nin","Ps. del Desarrollo: Niñez","cfg",["apr","frd"]],["ado","Ps. del Desarrollo: Adolescencia","cfg",["apr","frd"]],["pat","Psicopatología","cfg",["neu","ado"]],
+["m1","T. y T. de Explor. Diag. Ps. Mód I","cfg",["pat","met"]],["m2","T. y T. de Explor. Diag. Ps. Mód II","cfg",["pat","met"]],
+["eg1","Materia Electiva (CFG)","cfg",[]],["eg2","Materia Electiva (CFG) 2","cfg",[]],["id1","Requisito Idioma: Módulo I (Inglés o Francés)","cfg",["ppb","frd"]],["id2","Requisito Idioma: Módulo II","cfg",["id1"]],
+["eti","Ética, deontología y DD.HH.","cfp",["his","ps"]],["edu","Psicología Educacional","cfp",["ado","ttg","sal"]],["org","Ps. Organizacional e Institucional","cfp",["sal","ttg"]],["tra","Psicología del Trabajo","cfp",["m2","ttg","sal"]],
 ["cl1","Ps. Clínica y Psicoterapias I","cfp",["pat","m1","m2"]],["jur","Psicología Jurídica","cfp",["pat","m1","m2"]],["cl2","Ps. Clínica y Psicoterapias II","cfp",["pat","m1","m2"]],
-["prc","Práctica Prof. o de Investigación","cfp",[]],["mep","Materia Electiva/Práctica","cfp",[]],["e1","Materia Electiva (CFP) 1","cfp",[]],["e2","Materia Electiva (CFP) 2","cfp",[]],["tes","Requisito Tesis","cfp",[]]
+["prc","Práctica Prof. o de Investigación","cfp",["sal"]],["mep","Materia Electiva/Práctica","cfp",[]],["e1","Materia Electiva (CFP) 1","cfp",[]],["e2","Materia Electiva (CFP) 2","cfp",[]],["tes","Requisito Tesis","cfp",[]]
 ];
 const by=Object.fromEntries(M.map(m=>[m[0],m]));
 let S={},mode=1;
