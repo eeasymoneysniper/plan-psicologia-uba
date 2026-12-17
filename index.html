@@ -28,7 +28,9 @@ select,input{font:inherit;color:var(--tx);background:var(--card);border:1px soli
 button.reset{font:inherit;background:none;border:1px solid var(--bd);color:var(--mu);border-radius:6px;padding:4px 10px;cursor:pointer}
 main{max-width:1200px;margin:auto;padding:0 16px 40px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));align-items:start}
 section{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
-section h2{margin:0;padding:10px 14px;color:#fff;font-size:15px}
+section h2{margin:0;padding:10px 14px;color:#fff;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.all{font:inherit;font-size:12px;color:#fff;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.all:hover{background:rgba(255,255,255,.35)}
 section h2 small{display:block;font-weight:400;opacity:.85}
 .list{padding:10px;display:grid;gap:8px}
 .m{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;border-left:5px solid var(--bd)}
@@ -62,6 +64,7 @@ section h2 small{display:block;font-weight:400;opacity:.85}
 </div>
 </header>
 <main id="app"></main>
+<p class="note" style="text-align:center;font-size:15px">Luján, te amo mucho ❤️</p>
 
 <script>
 const SEC={cbc:["CBC","Ciclo Básico Común","var(--cbc)"],cfg:["CFG","Ciclo de Formación General","var(--cfg)"],cfp:["CFP","Ciclo de Formación Profesional","var(--cfp)"]};
@@ -86,8 +89,11 @@ function render(){
 const app=document.getElementById("app");app.innerHTML="";
 for(const k in SEC){
 const sec=document.createElement("section");
-sec.innerHTML=`<h2 style="background:${SEC[k][2]}">${SEC[k][0]}<small>${SEC[k][1]}</small></h2><div class="list"></div>`;
+sec.innerHTML=`<h2 style="background:${SEC[k][2]}"><span>${SEC[k][0]}<small>${SEC[k][1]}</small></span><button class="all"></button></h2><div class="list"></div>`;
 const list=sec.querySelector(".list");
+const mine=M.filter(m=>m[2]===k),done=mine.every(m=>st(m[0])>=1);
+const ab=sec.querySelector(".all");ab.textContent=done?"Desmarcar todo":"Aprobar todo";
+ab.onclick=()=>{mine.forEach(m=>{const id=m[0],g=S[id]&&S[id].g;if(done)S[id]={s:0,g};else if(st(id)<1&&open(m))S[id]={s:mode,g}});save();render()};
 M.filter(m=>m[2]===k).forEach(m=>{
 const [id,name,,req]=m,s=st(id),ok=open(m);
 const d=document.createElement("div");
